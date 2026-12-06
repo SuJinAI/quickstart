@@ -48,6 +48,20 @@ claude
 
 These exports last for the current terminal session. If you start Claude Code from another window, set the variables there too.
 
+## One-click setup (Claude Code)
+
+`setup.sh` writes the two environment variables to your shell rc file
+(`~/.zshrc` or `~/.bashrc`, whichever matches your shell). It asks for your
+API key with hidden input and never prints it. Safe to re-run: lines that
+are already correct are skipped, and an existing key line is updated in
+place.
+
+```bash
+bash setup.sh
+source ~/.zshrc   # or ~/.bashrc, or restart your terminal
+claude
+```
+
 ## Cursor
 
 Official guide: [English](https://sujinai.com/en/cursor-api/) · [简体中文](https://sujinai.com/zh/cursor-api/)
@@ -60,6 +74,16 @@ Official guide: [English](https://sujinai.com/en/cursor-api/) · [简体中文](
 6. In Cursor chat, select that model and send a short message.
 
 Tab completion still uses Cursor's own models. Custom models require a paid Cursor plan.
+
+## CC Switch
+
+[CC Switch](https://sujinai.com/en/cc-switch/) is a desktop app for
+Windows, macOS, and Linux that manages provider settings for Claude Code,
+Codex CLI, Gemini CLI, OpenCode, and Claude Desktop. If you switch between
+providers, point those tools at SuJin AI there instead of editing
+environment variables by hand.
+
+Official guide: [English](https://sujinai.com/en/cc-switch/) · [简体中文](https://sujinai.com/zh/cc-switch/)
 
 ## Python
 
@@ -169,6 +193,19 @@ curl https://sujinai.com/v1/chat/completions \
 
 For the Anthropic protocol, use the Anthropic SDK examples above with base URL `https://sujinai.com`.
 
+## Troubleshooting
+
+- **401 `INVALID_API_KEY`** — the key is wrong or missing. Check that the
+  value in your rc file / environment is the key from the SuJin AI console,
+  with no extra spaces or quotes.
+- **404** — the request path has a doubled `/v1`, for example
+  `/v1/v1/chat/completions`. Remove one `/v1`. For the Anthropic protocol
+  (Anthropic SDK, Claude Code) never append `/v1` at all — the base URL is
+  `https://sujinai.com`.
+- **Bare `/chat/completions` and `/models` are valid** — they are gateway
+  aliases, not missing paths. Without a key they return 401, not 404, so
+  if you see 401 on them, the path is fine and the key is the problem.
+
 ## Support & Contact
 
 - Email: [support@sujinai.com](mailto:support@sujinai.com)
@@ -187,5 +224,11 @@ SuJin AI（素槿）是面向开发者的按量付费 GPT 与 Claude API 网关�
 - 示例模型 ID：`gpt-6.2-sol`、`claude-sonnet-5-5`
 
 Claude Code 与 Cursor 的步骤见上文，对应文档：[Claude Code](https://sujinai.com/zh/claude-code/)、[Cursor](https://sujinai.com/zh/cursor-api/)。
+
+一键配置：运行 `bash setup.sh`，按提示输入 API Key（输入不回显），脚本会把 `ANTHROPIC_BASE_URL` 与 `ANTHROPIC_API_KEY` 写进 `~/.zshrc` 或 `~/.bashrc`，可重复运行。
+
+CC Switch：桌面应用（Windows / macOS / Linux），用于管理 Claude Code、Codex CLI、Gemini CLI、OpenCode 与 Claude Desktop 的服务商配置。文档：[CC Switch](https://sujinai.com/zh/cc-switch/)。
+
+排错：401 `INVALID_API_KEY` 表示 Key 错误或缺失；404 一般是路径里多了一层 `/v1`（如 `/v1/v1/chat/completions`）；Anthropic 协议（Anthropic SDK、Claude Code）不要加 `/v1`。裸路径 `/chat/completions` 与 `/models` 是网关的合法别名，没有 Key 时返回 401 而不是 404。
 
 **支持与联系：** [support@sujinai.com](mailto:support@sujinai.com) · [Telegram](https://t.me/sujinai_bot)
